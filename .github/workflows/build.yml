@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build:
-    name: OpenWrt 24.10 NSS / Xiaomi AX3600
+    name: LibWrt 25.12 NSS / Xiaomi AX3600 Expand Layout
     runs-on: ubuntu-24.04
     timeout-minutes: 360
 
@@ -28,66 +28,56 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            ack antlr3 asciidoc autoconf automake autopoint \
-            binutils bison build-essential bzip2 ccache clang cmake \
-            cpio curl device-tree-compiler fastjar flex gawk gettext \
-            gcc-multilib g++-multilib git gnutls-dev gperf haveged \
-            help2man intltool libelf-dev libglib2.0-dev libgmp3-dev \
-            libltdl-dev libmpc-dev libmpfr-dev libncurses-dev \
-            libpython3-dev libreadline-dev libssl-dev libtool lld \
-            lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full \
-            patch pkgconf python3 python3-pyelftools python3-setuptools \
-            qemu-utils rsync scons squashfs-tools subversion swig \
-            texinfo uglifyjs unzip vim wget xmlto xxd zlib1g-dev
+            ack antlr3 asciidoc autoconf automake autopoint binutils bison \
+            build-essential bzip2 ccache cmake cpio curl device-tree-compiler \
+            fastjar flex gawk gettext gcc-multilib g++-multilib git gperf \
+            haveged help2man intltool libelf-dev libglib2.0-dev libgmp3-dev \
+            libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev \
+            libreadline-dev libssl-dev libtool lrzsz msmtp nano ninja-build \
+            p7zip-full patch pkgconf python3 python3-pyelftools python3-setuptools \
+            qemu-utils rsync scons squashfs-tools subversion swig texinfo \
+            uglifyjs unzip vim wget xmlto xxd zlib1g-dev
 
-      - name: Checkout pinned Traditional NSS source
+      - name: Checkout pinned LibWrt 25.12 NSS source
         run: |
-          git clone --filter=blob:none --single-branch --branch 24.10-nss \
-            https://github.com/qosmio/openwrt-ipq.git openwrt
+          git clone --filter=blob:none --single-branch --branch 25.12-nss \
+            https://github.com/LiBwrt/LibWrt.git openwrt
           cd openwrt
-          git checkout 2a9a39243cf39a053b25286826be711505605029
+          git checkout 0baf5dbda5951e2b907e8245492ff1e15cfd7bb1
           echo "SOURCE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           git log -1 --oneline
 
-      - name: Configure Xiaomi AX3600 stock-layout target
+      - name: Configure Xiaomi AX3600 OpenWrt expand-layout target
         working-directory: openwrt
         run: |
-          cp nss-setup/config-nss.seed .config
-          sed -i \
-            's/^# CONFIG_TARGET_qualcommax_ipq807x_DEVICE_xiaomi_ax3600 is not set$/CONFIG_TARGET_qualcommax_ipq807x_DEVICE_xiaomi_ax3600=y/' \
-            .config
-          grep -q '^CONFIG_TARGET_qualcommax_ipq807x_DEVICE_xiaomi_ax3600=y$' .config
-          printf '\nCONFIG_TARGET_ROOTFS_INITRAMFS=y\n' >> .config
-
-          python3 - <<'PY'
-          from pathlib import Path
-
-          image = Path("target/linux/qualcommax/image/ipq807x.mk")
-          data = image.read_text()
-          old = "\tDEVICE_MODEL := AX3600"
-          new = "\tDEVICE_MODEL := AX3600 (stock layout)"
-          if data.count(old) != 1:
-              raise SystemExit("Could not uniquely locate Xiaomi AX3600 DEVICE_MODEL")
-          image.write_text(data.replace(old, new, 1))
-
-          dts = Path("target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq8071-ax3600.dts")
-          data = dts.read_text()
-          old = 'model = "Xiaomi AX3600";'
-          new = 'model = "Xiaomi AX3600 (stock layout)";'
-          if data.count(old) != 1:
-              raise SystemExit("Could not uniquely locate AX3600 DTS model")
-          dts.write_text(data.replace(old, new, 1))
-          PY
-
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+
+          cat > .config <<'EOF'
+          CONFIG_TARGET_qualcommax=y
+          CONFIG_TARGET_qualcommax_ipq807x=y
+          CONFIG_TARGET_qualcommax_ipq807x_DEVICE_xiaomi_ax3600=y
+          CONFIG_TARGET_ROOTFS_INITRAMFS=y
+          CONFIG_ATH11K_NSS_SUPPORT=y
+          CONFIG_MAC80211_NSS_SUPPORT=y
+          EOF
+
           make defconfig
 
-          echo "===== Selected target ====="
-          grep -E '^(CONFIG_TARGET_qualcommax|CONFIG_TARGET_ROOTFS_INITRAMFS|CONFIG_ATH11K_NSS_SUPPORT|CONFIG_PACKAGE_kmod-qca-nss)' .config || true
+          echo "===== Selected target and NSS options ====="
+          grep -E '^(CONFIG_TARGET_qualcommax|CONFIG_TARGET_ROOTFS_INITRAMFS|CONFIG_ATH11K_NSS_SUPPORT|CONFIG_MAC80211_NSS_SUPPORT|CONFIG_PACKAGE_kmod-qca-nss|CONFIG_PACKAGE_kmod-ath11k)' .config || true
+
           grep -q '^CONFIG_TARGET_qualcommax_ipq807x_DEVICE_xiaomi_ax3600=y$' .config
+          grep -q '^CONFIG_TARGET_ROOTFS_INITRAMFS=y$' .config
           grep -q '^CONFIG_ATH11K_NSS_SUPPORT=y$' .config
           grep -q '^CONFIG_PACKAGE_kmod-qca-nss-drv=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-qca-nss-ecm=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-ath11k=y$' .config
+
+      - name: Download package sources
+        working-directory: openwrt
+        run: |
+          make download -j2
 
       - name: Build firmware
         working-directory: openwrt
@@ -103,20 +93,19 @@ jobs:
           OUT="bin/targets/qualcommax/ipq807x"
           test -d "$OUT"
           find "$OUT" -maxdepth 1 -type f -printf '%f\n' | sort
-          find "$OUT" -maxdepth 1 -type f \
-            \( -name '*xiaomi_ax3600*' -o -name '*AX3600*' -o -name 'sha256sums' -o -name 'config.buildinfo' -o -name 'feeds.buildinfo' -o -name 'version.buildinfo' \) \
-            -print
           test "$(find "$OUT" -maxdepth 1 -type f -name '*sysupgrade.bin' | wc -l)" -gt 0
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*initramfs-factory.ubi' | wc -l)" -gt 0
           (cd "$OUT" && sha256sum * > SHA256SUMS.local)
           printf 'Source commit: %s\n' "$SOURCE_COMMIT" > "$OUT/BUILD-INFO.txt"
           printf 'Target: qualcommax/ipq807x / xiaomi_ax3600\n' >> "$OUT/BUILD-INFO.txt"
-          printf 'Firmware base: OpenWrt 24.10-nss (Traditional NSS)\n' >> "$OUT/BUILD-INFO.txt"
-          printf 'Device label: Xiaomi AX3600 (stock layout)\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Layout: OpenWrt expand layout\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Firmware source: LiBwrt/LibWrt 25.12-nss (ImmortalWrt 25.12 components + Traditional NSS)\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Kernel series: 6.12\n' >> "$OUT/BUILD-INFO.txt"
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: AX3600-Traditional-NSS-firmware
+          name: AX3600-Expand-Layout-Traditional-NSS-firmware
           path: openwrt/bin/targets/qualcommax/ipq807x/
           if-no-files-found: error
           compression-level: 0
