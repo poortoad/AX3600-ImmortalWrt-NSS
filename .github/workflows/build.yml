@@ -95,7 +95,7 @@ jobs:
           find "$OUT" -maxdepth 1 -type f -printf '%f\n' | sort
           test "$(find "$OUT" -maxdepth 1 -type f -name '*sysupgrade.bin' | wc -l)" -gt 0
           test "$(find "$OUT" -maxdepth 1 -type f -name '*initramfs-factory.ubi' | wc -l)" -gt 0
-          (cd "$OUT" && sha256sum * > SHA256SUMS.local)
+          (cd "$OUT" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.local' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.local)
           printf 'Source commit: %s\n' "$SOURCE_COMMIT" > "$OUT/BUILD-INFO.txt"
           printf 'Target: qualcommax/ipq807x / xiaomi_ax3600\n' >> "$OUT/BUILD-INFO.txt"
           printf 'Layout: OpenWrt expand layout\n' >> "$OUT/BUILD-INFO.txt"
