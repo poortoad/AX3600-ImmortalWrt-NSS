@@ -112,7 +112,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AX3600-Expand-Layout-Traditional-NSS-firmware
-          path: openwrt/bin/targets/qualcommax/ipq807x/
+          path: |
+            openwrt/bin/targets/qualcommax/ipq807x/
+            openwrt/bin/packages/
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
