@@ -66,6 +66,21 @@ jobs:
           CONFIG_PACKAGE_kmod-inet-diag=y
           CONFIG_PACKAGE_kmod-nft-tproxy=y
           CONFIG_PACKAGE_kmod-netlink-diag=y
+          CONFIG_PACKAGE_kmod-ipt-core=y
+          CONFIG_PACKAGE_kmod-ipt-conntrack=y
+          CONFIG_PACKAGE_kmod-ipt-nat=y
+          CONFIG_PACKAGE_kmod-ipt-tproxy=y
+          CONFIG_PACKAGE_kmod-ipt-socket=y
+          CONFIG_PACKAGE_kmod-ipt-ipset=y
+          CONFIG_PACKAGE_kmod-nf-tproxy=y
+          CONFIG_PACKAGE_kmod-nf-conntrack-netlink=y
+          CONFIG_PACKAGE_kmod-nf-nat=y
+          CONFIG_PACKAGE_kmod-nft-core=y
+          CONFIG_PACKAGE_kmod-nft-nat=y
+          CONFIG_PACKAGE_kmod-ifb=y
+          CONFIG_PACKAGE_kmod-sched-cake=y
+          CONFIG_PACKAGE_kmod-sched-fq-pie=y
+          CONFIG_PACKAGE_kmod-wireguard=y
           EOF
 
           make defconfig
@@ -78,8 +93,28 @@ jobs:
           grep -q '^CONFIG_ATH11K_NSS_SUPPORT=y$' .config
           grep -q '^CONFIG_PACKAGE_kmod-qca-nss-drv=y$' .config
           grep -q '^CONFIG_PACKAGE_kmod-qca-nss-ecm=y$' .config
-          grep -q '^CONFIG_PACKAGE_kmod-ath11k=y
-
+          grep -q '^CONFIG_PACKAGE_kmod-ath11k=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-nf-socket=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-nft-socket=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-tun=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-inet-diag=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-nft-tproxy=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-netlink-diag=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-ipt-core=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-ipt-conntrack=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-ipt-nat=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-ipt-tproxy=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-ipt-socket=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-ipt-ipset=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-nf-tproxy=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-nf-conntrack-netlink=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-nf-nat=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-nft-core=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-nft-nat=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-ifb=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-sched-cake=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-sched-fq-pie=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-wireguard=y$' .config
       - name: Download package sources
         working-directory: openwrt
         run: |
