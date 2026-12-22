@@ -60,6 +60,12 @@ jobs:
           CONFIG_TARGET_ROOTFS_INITRAMFS=y
           CONFIG_ATH11K_NSS_SUPPORT=y
           CONFIG_MAC80211_NSS_SUPPORT=y
+          CONFIG_PACKAGE_kmod-nf-socket=y
+          CONFIG_PACKAGE_kmod-nft-socket=y
+          CONFIG_PACKAGE_kmod-tun=y
+          CONFIG_PACKAGE_kmod-inet-diag=y
+          CONFIG_PACKAGE_kmod-nft-tproxy=y
+          CONFIG_PACKAGE_kmod-netlink-diag=y
           EOF
 
           make defconfig
@@ -72,7 +78,279 @@ jobs:
           grep -q '^CONFIG_ATH11K_NSS_SUPPORT=y$' .config
           grep -q '^CONFIG_PACKAGE_kmod-qca-nss-drv=y$' .config
           grep -q '^CONFIG_PACKAGE_kmod-qca-nss-ecm=y$' .config
-          grep -q '^CONFIG_PACKAGE_kmod-ath11k=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-ath11k=y
+
+      - name: Download package sources
+        working-directory: openwrt
+        run: |
+          make download -j2
+
+      - name: Build firmware
+        working-directory: openwrt
+        run: |
+          make -j2 V=s
+        env:
+          FORCE_UNSAFE_CONFIGURE: 1
+
+      - name: Verify images and create checksums
+        working-directory: openwrt
+        run: |
+          set -eux
+          OUT="bin/targets/qualcommax/ipq807x"
+          test -d "$OUT"
+          find "$OUT" -maxdepth 1 -type f -printf '%f\n' | sort
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*sysupgrade.bin' | wc -l)" -gt 0
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*initramfs-factory.ubi' | wc -l)" -gt 0
+          (cd "$OUT" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.local' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.local)
+          printf 'Source commit: %s\n' "$SOURCE_COMMIT" > "$OUT/BUILD-INFO.txt"
+          printf 'Target: qualcommax/ipq807x / xiaomi_ax3600\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Layout: OpenWrt expand layout\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Firmware source: LiBwrt/LibWrt 25.12-nss (ImmortalWrt 25.12 components + Traditional NSS)\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Kernel series: 6.12\n' >> "$OUT/BUILD-INFO.txt"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AX3600-Expand-Layout-Traditional-NSS-firmware
+          path: openwrt/bin/targets/qualcommax/ipq807x/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+ .config
+          grep -q '^CONFIG_PACKAGE_kmod-nf-socket=y
+
+      - name: Download package sources
+        working-directory: openwrt
+        run: |
+          make download -j2
+
+      - name: Build firmware
+        working-directory: openwrt
+        run: |
+          make -j2 V=s
+        env:
+          FORCE_UNSAFE_CONFIGURE: 1
+
+      - name: Verify images and create checksums
+        working-directory: openwrt
+        run: |
+          set -eux
+          OUT="bin/targets/qualcommax/ipq807x"
+          test -d "$OUT"
+          find "$OUT" -maxdepth 1 -type f -printf '%f\n' | sort
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*sysupgrade.bin' | wc -l)" -gt 0
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*initramfs-factory.ubi' | wc -l)" -gt 0
+          (cd "$OUT" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.local' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.local)
+          printf 'Source commit: %s\n' "$SOURCE_COMMIT" > "$OUT/BUILD-INFO.txt"
+          printf 'Target: qualcommax/ipq807x / xiaomi_ax3600\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Layout: OpenWrt expand layout\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Firmware source: LiBwrt/LibWrt 25.12-nss (ImmortalWrt 25.12 components + Traditional NSS)\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Kernel series: 6.12\n' >> "$OUT/BUILD-INFO.txt"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AX3600-Expand-Layout-Traditional-NSS-firmware
+          path: openwrt/bin/targets/qualcommax/ipq807x/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+ .config
+          grep -q '^CONFIG_PACKAGE_kmod-nft-socket=y
+
+      - name: Download package sources
+        working-directory: openwrt
+        run: |
+          make download -j2
+
+      - name: Build firmware
+        working-directory: openwrt
+        run: |
+          make -j2 V=s
+        env:
+          FORCE_UNSAFE_CONFIGURE: 1
+
+      - name: Verify images and create checksums
+        working-directory: openwrt
+        run: |
+          set -eux
+          OUT="bin/targets/qualcommax/ipq807x"
+          test -d "$OUT"
+          find "$OUT" -maxdepth 1 -type f -printf '%f\n' | sort
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*sysupgrade.bin' | wc -l)" -gt 0
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*initramfs-factory.ubi' | wc -l)" -gt 0
+          (cd "$OUT" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.local' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.local)
+          printf 'Source commit: %s\n' "$SOURCE_COMMIT" > "$OUT/BUILD-INFO.txt"
+          printf 'Target: qualcommax/ipq807x / xiaomi_ax3600\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Layout: OpenWrt expand layout\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Firmware source: LiBwrt/LibWrt 25.12-nss (ImmortalWrt 25.12 components + Traditional NSS)\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Kernel series: 6.12\n' >> "$OUT/BUILD-INFO.txt"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AX3600-Expand-Layout-Traditional-NSS-firmware
+          path: openwrt/bin/targets/qualcommax/ipq807x/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+ .config
+          grep -q '^CONFIG_PACKAGE_kmod-tun=y
+
+      - name: Download package sources
+        working-directory: openwrt
+        run: |
+          make download -j2
+
+      - name: Build firmware
+        working-directory: openwrt
+        run: |
+          make -j2 V=s
+        env:
+          FORCE_UNSAFE_CONFIGURE: 1
+
+      - name: Verify images and create checksums
+        working-directory: openwrt
+        run: |
+          set -eux
+          OUT="bin/targets/qualcommax/ipq807x"
+          test -d "$OUT"
+          find "$OUT" -maxdepth 1 -type f -printf '%f\n' | sort
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*sysupgrade.bin' | wc -l)" -gt 0
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*initramfs-factory.ubi' | wc -l)" -gt 0
+          (cd "$OUT" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.local' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.local)
+          printf 'Source commit: %s\n' "$SOURCE_COMMIT" > "$OUT/BUILD-INFO.txt"
+          printf 'Target: qualcommax/ipq807x / xiaomi_ax3600\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Layout: OpenWrt expand layout\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Firmware source: LiBwrt/LibWrt 25.12-nss (ImmortalWrt 25.12 components + Traditional NSS)\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Kernel series: 6.12\n' >> "$OUT/BUILD-INFO.txt"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AX3600-Expand-Layout-Traditional-NSS-firmware
+          path: openwrt/bin/targets/qualcommax/ipq807x/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+ .config
+          grep -q '^CONFIG_PACKAGE_kmod-inet-diag=y
+
+      - name: Download package sources
+        working-directory: openwrt
+        run: |
+          make download -j2
+
+      - name: Build firmware
+        working-directory: openwrt
+        run: |
+          make -j2 V=s
+        env:
+          FORCE_UNSAFE_CONFIGURE: 1
+
+      - name: Verify images and create checksums
+        working-directory: openwrt
+        run: |
+          set -eux
+          OUT="bin/targets/qualcommax/ipq807x"
+          test -d "$OUT"
+          find "$OUT" -maxdepth 1 -type f -printf '%f\n' | sort
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*sysupgrade.bin' | wc -l)" -gt 0
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*initramfs-factory.ubi' | wc -l)" -gt 0
+          (cd "$OUT" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.local' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.local)
+          printf 'Source commit: %s\n' "$SOURCE_COMMIT" > "$OUT/BUILD-INFO.txt"
+          printf 'Target: qualcommax/ipq807x / xiaomi_ax3600\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Layout: OpenWrt expand layout\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Firmware source: LiBwrt/LibWrt 25.12-nss (ImmortalWrt 25.12 components + Traditional NSS)\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Kernel series: 6.12\n' >> "$OUT/BUILD-INFO.txt"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AX3600-Expand-Layout-Traditional-NSS-firmware
+          path: openwrt/bin/targets/qualcommax/ipq807x/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+ .config
+          grep -q '^CONFIG_PACKAGE_kmod-nft-tproxy=y
+
+      - name: Download package sources
+        working-directory: openwrt
+        run: |
+          make download -j2
+
+      - name: Build firmware
+        working-directory: openwrt
+        run: |
+          make -j2 V=s
+        env:
+          FORCE_UNSAFE_CONFIGURE: 1
+
+      - name: Verify images and create checksums
+        working-directory: openwrt
+        run: |
+          set -eux
+          OUT="bin/targets/qualcommax/ipq807x"
+          test -d "$OUT"
+          find "$OUT" -maxdepth 1 -type f -printf '%f\n' | sort
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*sysupgrade.bin' | wc -l)" -gt 0
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*initramfs-factory.ubi' | wc -l)" -gt 0
+          (cd "$OUT" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.local' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.local)
+          printf 'Source commit: %s\n' "$SOURCE_COMMIT" > "$OUT/BUILD-INFO.txt"
+          printf 'Target: qualcommax/ipq807x / xiaomi_ax3600\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Layout: OpenWrt expand layout\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Firmware source: LiBwrt/LibWrt 25.12-nss (ImmortalWrt 25.12 components + Traditional NSS)\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Kernel series: 6.12\n' >> "$OUT/BUILD-INFO.txt"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AX3600-Expand-Layout-Traditional-NSS-firmware
+          path: openwrt/bin/targets/qualcommax/ipq807x/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+ .config
+          grep -q '^CONFIG_PACKAGE_kmod-netlink-diag=y
+
+      - name: Download package sources
+        working-directory: openwrt
+        run: |
+          make download -j2
+
+      - name: Build firmware
+        working-directory: openwrt
+        run: |
+          make -j2 V=s
+        env:
+          FORCE_UNSAFE_CONFIGURE: 1
+
+      - name: Verify images and create checksums
+        working-directory: openwrt
+        run: |
+          set -eux
+          OUT="bin/targets/qualcommax/ipq807x"
+          test -d "$OUT"
+          find "$OUT" -maxdepth 1 -type f -printf '%f\n' | sort
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*sysupgrade.bin' | wc -l)" -gt 0
+          test "$(find "$OUT" -maxdepth 1 -type f -name '*initramfs-factory.ubi' | wc -l)" -gt 0
+          (cd "$OUT" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS.local' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.local)
+          printf 'Source commit: %s\n' "$SOURCE_COMMIT" > "$OUT/BUILD-INFO.txt"
+          printf 'Target: qualcommax/ipq807x / xiaomi_ax3600\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Layout: OpenWrt expand layout\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Firmware source: LiBwrt/LibWrt 25.12-nss (ImmortalWrt 25.12 components + Traditional NSS)\n' >> "$OUT/BUILD-INFO.txt"
+          printf 'Kernel series: 6.12\n' >> "$OUT/BUILD-INFO.txt"
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AX3600-Expand-Layout-Traditional-NSS-firmware
+          path: openwrt/bin/targets/qualcommax/ipq807x/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+ .config
 
       - name: Download package sources
         working-directory: openwrt
